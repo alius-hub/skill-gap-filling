@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: batch-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: batch-demo
+  template:
+    metadata:
+      labels:
+        app: batch-demo
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: batch-demo:v1
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 96Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: batch-demo
+spec:
+  selector:
+    app: batch-demo
+  ports:
+    - port: 80
+      targetPort: http
